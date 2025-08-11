@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Misterios – Kit Imprimible (3 casos)</title>
+<style>
+/* ====== Reset breve ====== */
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial; background:#0b0b0e; color:#eee}
+
+/* ====== Layout ====== */
+.toolbar{position:sticky;top:0;z-index:1000;background:#121218; border-bottom:1px solid #2a2a39;
+  padding:12px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.toolbar h1{font-size:18px;margin:0 12px 0 0;color:#ffd86b}
+.toolbar button,.toolbar select,.toolbar input{
+  background:#202033;color:#eee;border:1px solid #343454;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+.toolbar input[type="number"]{width:88px;background:#141423}
+.toolbar .caseSel{min-width:200px}
+
+.container{max-width:1100px;margin:18px auto;padding:0 16px 80px}
+.section{background:#121218;border:1px solid #2a2a39;border-radius:12px;margin:16px 0;overflow:hidden}
+.section header{display:flex;justify-content:space-between;align-items:center;background:#161622;padding:14px 16px;border-bottom:1px solid #2a2a39}
+.section header h2{margin:0;font-size:18px}
+.section header small{opacity:.7}
+.section .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:16px}
+
+/* ====== Estética impresión A4 ====== */
+.print-area{display:grid;grid-template-columns:1fr;gap:16px}
+.sheet{background:white;color:#111; width:210mm; height:297mm; margin:0 auto; position:relative;
+  box-shadow:0 0 0 1px #ddd}
+.sheet .margins{position:absolute; inset:12mm}
+
+/* ====== Tipografías “máquina” y “manuscrita” (fallbacks del sistema) ====== */
+.typewriter{font-family:"Courier Prime", "Courier New", Courier, monospace}
+.hand{font-family:"Bradley Hand", "Segoe Script", "Comic Sans MS", system-ui, cursive}
+
+/* ====== Elementos comunes forenses ====== */
+.tag{border:2px solid #111; padding:10px; position:relative}
+.tag .ribbon{position:absolute; right:-10px; top:-10px; background:#111; color:#fff; padding:6px 10px; font-weight:800; font-size:12px; transform:rotate(6deg)}
+.code{font-family:"Courier New",monospace; letter-spacing:1px}
+
+.hr{height:1px;background:#ddd;margin:8px 0}
+
+/* Polaroid */
+.polaroid{background:#fff;border:1px solid #ccc; padding:10px; width:85mm; aspect-ratio:3/3.5; display:flex;flex-direction:column; gap:8px}
+.polaroid .frame{flex:1; background:#eee; border:1px dashed #aaa; display:flex;align-items:center;justify-content:center}
+.polaroid .caption{font-size:12px;text-align:center}
+
+/* Etiquetas y cintas de evidencia */
+.evidence-strip{display:flex;gap:6px;flex-wrap:wrap}
+.evidence{border:2px dashed #b00;color:#b00;padding:6px 10px;font-weight:800;font-size:12px;transform:rotate(-1deg)}
+.evidence.yellow{border-color:#c7a600;color:#9a7f00}
+.stamp{border:2px solid #111;display:inline-block;padding:2px 6px;font-size:12px;font-weight:800}
+
+/* Post-its */
+.postit{width:70mm;height:70mm;background:#fff3a0; box-shadow:0 1px 0 #cbb54a inset, 0 6px 12px rgba(0,0,0,.12);
+  transform:rotate(-1.5deg); padding:10px}
+.postit.blue{background:#cfe8ff; box-shadow:0 1px 0 #8fb7e6 inset, 0 6px 12px rgba(0,0,0,.12)}
+.postit.pink{background:#ffd4e3; box-shadow:0 1px 0 #e6a8c0 inset, 0 6px 12px rgba(0,0,0,.12)}
+.pin{width:10mm;height:10mm;background:#e74c3c;border-radius:50%;position:absolute;top:6mm;left:6mm;box-shadow:0 2px 0 #b6382b}
+
+/* Firma manuscrita simulada */
+.signature{font-family:"Bradley Hand","Segoe Script", cursive; font-size:20px}
+
+/* ====== Plantillas específicas ====== */
+
+/* Recibo / Ticket */
+.ticket{border:1px dashed #777;padding:8px 10px;font-family:"Courier New",monospace}
+.ticket .row{display:flex;justify-content:space-between}
+.ticket h3{margin:4px 0 8px 0;font-size:16px}
+.ticket small{opacity:.7}
+
+/* Boleta depósito */
+.deposit{border:2px solid #222;padding:10px;font-family:"Courier New",monospace}
+.deposit h3{margin:0 0 6px 0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{border:1px solid #888;padding:6px;font-size:12px}
+.tbl th{background:#f3f3f3}
+
+/* Cadena de custodia */
+.custody{border:2px solid #000;padding:8px}
+.custody h3{margin:0 0 6px 0}
+.custody .row{display:grid;grid-template-columns:2fr 1fr 1fr 2fr 1fr;gap:6px;margin-bottom:6px}
+.box{border:1px solid #999; padding:6px; min-height:24px}
+
+/* Ficha de sospechoso */
+.suspect{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;border:2px solid #000;padding:10px}
+.face{border:2px solid #111; background:#f7f7f7; display:flex;align-items:center;justify-content:center;position:relative}
+.face svg{width:85%;height:85%}
+.badge{position:absolute;left:-8px;top:-10px;background:#111;color:#fff;font-weight:800;font-size:12px;padding:4px 8px;transform:rotate(-4deg)}
+.suspect .fields .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.line{border-bottom:1px dotted #555;height:20px}
+
+/* Tarjeta de huellas */
+.finger-card{border:2px solid #000;padding:8px}
+.finger-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.finger{border:1px solid #999; padding:6px; height:90px; display:flex;align-items:center;justify-content:center; position:relative}
+.finger label{position:absolute;left:4px;top:2px;font-size:10px;color:#333}
+
+/* SVG de huella (vector) */
+.fingerprint{opacity:.9}
+.fingerprint path{fill:none;stroke:#222;stroke-width:.9}
+
+/* Documentos “máquina” */
+.doc{border:1px solid #cfcfcf;background:#fff;padding:10px}
+.doc h3{margin:0 0 6px 0}
+.doc p{margin:6px 0}
+
+/* ====== Paletas por caso ====== */
+.case1 .accent{color:#7a1a1a}.case1 .stamp{border-color:#7a1a1a}
+.case1 .header{background:linear-gradient(90deg,#3a1f1c,#5a2a1f);color:#ffd2d2}
+.case2 .accent{color:#7a7fe6}.case2 .header{background:linear-gradient(90deg,#1c213a,#2a2f5a);color:#dbe2ff}
+.case3 .accent{color:#b0892f}.case3 .header{background:linear-gradient(90deg,#2f2818,#4a3a21);color:#ffeab6}
+
+/* ====== Impresión ====== */
+@media print{
+  body{background:#fff;color:#000}
+  .toolbar,.section:not(.printable){display:none !important}
+  .sheet{box-shadow:none;break-after:page}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>🕵️ Kit Imprimible – 3 casos</h1>
+  <label>Copias por tipo: <input id="copies" type="number" min="1" value="1"></label>
+  <select id="case" class="caseSel" title="Elegí un caso">
+    <option value="1">Caso 1 – “Llamas de celos”</option>
+    <option value="2">Caso 2 – “Susurros en la penumbra”</option>
+    <option value="3">Caso 3 – “La sombra que se esfumó”</option>
+  </select>
+  <button id="addAll">Añadir TODO al área de impresión</button>
+  <button id="clear">Vaciar área</button>
+  <button onclick="window.print()">🖨️ Imprimir</button>
+  <small style="opacity:.7">Consejo: agregá varias copias para “llenar la mesa”.</small>
+</div>
+
+<div class="container">
+  <!-- Vista rápida (no se imprime) -->
+  <section class="section printable">
+    <header class="header"><h2>Área de impresión (A4)</h2><small>Se generan páginas abajo ↓</small></header>
+    <div id="printArea" class="print-area"></div>
+  </section>
+
+  <!-- Catálogo de páginas disponibles por caso -->
+  <section class="section">
+    <header class="header case1"><h2>CASO 1 – “Llamas de celos”</h2><small>Rojos, dorados, madera</small></header>
+    <div class="grid">
+      <div class="preview">
+        <button class="push" data-template="cover1">+ Portada</button>
+        <button class="push" data-template="receipts1">+ Recibos & Tickets</button>
+        <button class="push" data-template="deposit1">+ Boleta depósito</button>
+        <button class="push" data-template="custody1">+ Cadena de custodia</button>
+        <button class="push" data-template="suspects1">+ Fichas sospechosos</button>
+        <button class="push" data-template="prints1">+ Huellas</button>
+        <button class="push" data-template="postits1">+ Post‑its</button>
+        <button class="push" data-template="polaroids1">+ Polaroids</button>
+        <button class="push" data-template="press1">+ Recortes prensa</button>
+        <button class="push" data-template="notes1">+ Notas/Transcripción</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <header class="header case2"><h2>CASO 2 – “Susurros en la penumbra”</h2><small>Tonos fríos, neón espectral</small></header>
+    <div class="grid">
+      <div class="preview">
+        <button class="push" data-template="cover2">+ Portada</button>
+        <button class="push" data-template="receipts2">+ Recibos & Tickets</button>
+        <button class="push" data-template="deposit2">+ Boleta depósito</button>
+        <button class="push" data-template="custody2">+ Cadena de custodia</button>
+        <button class="push" data-template="suspects2">+ Fichas sospechosos</button>
+        <button class="push" data-template="prints2">+ Huellas</button>
+        <button class="push" data-template="postits2">+ Post‑its</button>
+        <button class="push" data-template="polaroids2">+ Polaroids</button>
+        <button class="push" data-template="press2">+ Registros/Audio/Prensa</button>
+        <button class="push" data-template="notes2">+ Notas/Diario</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <header class="header case3"><h2>CASO 3 – “La sombra que se esfumó”</h2><small>Vintage, amarillos pálidos, azul grisáceo</small></header>
+    <div class="grid">
+      <div class="preview">
+        <button class="push" data-template="cover3">+ Portada</button>
+        <button class="push" data-template="receipts3">+ Recibos & Tickets</button>
+        <button class="push" data-template="deposit3">+ Boleta depósito</button>
+        <button class="push" data-template="custody3">+ Cadena de custodia</button>
+        <button class="push" data-template="suspects3">+ Fichas sospechosos</button>
+        <button class="push" data-template="prints3">+ Huellas</button>
+        <button class="push" data-template="postits3">+ Post‑its</button>
+        <button class="push" data-template="polaroids3">+ Polaroids</button>
+        <button class="push" data-template="press3">+ Mensajes/Llamadas</button>
+        <button class="push" data-template="notes3">+ Notas/Mapa</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ====== TEMPLATES (clonables) ====== -->
+<template id="sheet-cover1">
+  <div class="sheet case1"><div class="margins">
+    <div class="doc">
+      <h3 class="typewriter">Caso 1 — <span class="accent">“Llamas de celos”</span></h3>
+      <p>Ambientación cálida, madera bruñida, rojo y dorado. Nota anónima: <span class="hand">“Te quise hasta la última gota”</span>.</p>
+      <div class="evidence-strip" style="margin:10px 0">
+        <span class="evidence">EVIDENCIA</span><span class="evidence yellow">MANEJAR CON GUANTES</span><span class="stamp">Caso #C1-<span class="code rand"></span></span>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div class="polaroid">
+          <div class="frame hand">🌹 Rosa marchita con manchas de “sangre” sobre carta rota</div>
+          <div class="caption typewriter">Polaroid #1 — Hallazgo inicial</div>
+        </div>
+        <div class="polaroid">
+          <div class="frame hand">👜 Bolso destrozado</div>
+          <div class="caption typewriter">Polaroid #2 — Desorden en sala</div>
+        </div>
+        <div class="polaroid">
+          <div class="frame hand">🍷 Copa volcada (vino)</div>
+          <div class="caption typewriter">Polaroid #3 — Mancha sospechosa</div>
+        </div>
+        <div class="polaroid">
+          <div class="frame hand">💍 Mano con alianza rota</div>
+          <div class="caption typewriter">Polaroid #4 — Violencia íntima</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-receipts">
+  <div class="sheet"><div class="margins">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <!-- Ticket -->
+      <div class="ticket">
+        <h3>RECEIPT / TICKET</h3>
+        <div class="row"><span>Fecha</span><span class="code rand"></span></div>
+        <div class="row"><span>Local</span><span>BAR LAS BRASAS</span></div>
+        <div class="hr"></div>
+        <div class="row"><small>Ítem</small><small>Importe</small></div>
+        <div class="row"><span>Vino tinto (bot.)</span><span>$ <span class="code">4.800</span></span></div>
+        <div class="row"><span>Rosas (ramo)</span><span>$ <span class="code">3.200</span></span></div>
+        <div class="row"><span>Encendedor grabado</span><span>$ <span class="code">2.100</span></span></div>
+        <div class="hr"></div>
+        <div class="row"><strong>TOTAL</strong><strong>$ <span class="code">10.100</span></strong></div>
+        <small>Transacción: <span class="code rand"></span> • Caja: 02</small>
+      </div>
+      <!-- Ticket 2 -->
+      <div class="ticket">
+        <h3>RECIBO / PARKING</h3>
+        <div class="row"><span>Patente</span><span class="code">KDX <span class="rand"></span></span></div>
+        <div class="row"><span>Ingreso</span><span class="code rand"></span></div>
+        <div class="row"><span>Salida</span><span class="code rand"></span></div>
+        <div class="hr"></div>
+        <div class="row"><span>Tarifa</span><span>$ <span class="code">1.500</span></span></div>
+        <small>Operador: <span class="code">ID-<span class="rand"></span></span></small>
+      </div>
+      <!-- Depósito -->
+      <div class="deposit" style="grid-column:1 / -1">
+        <h3>BOLETA DE DEPÓSITO</h3>
+        <table class="tbl typewriter">
+          <tr><th>Fecha</th><th>Cuenta</th><th>Titular</th><th>Concepto</th><th>Monto</th></tr>
+          <tr><td class="rand"></td><td>***-<span class="rand"></span></td><td>—</td><td>“REGALO”</td><td>$ <span class="code">120.000</span></td></tr>
+        </table>
+        <p style="margin-top:6px"><span class="stamp">Firma cajero</span> ______________________ &nbsp; <span class="stamp">Firma depositante</span> <span class="signature">…………………………</span></p>
+      </div>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-custody">
+  <div class="sheet"><div class="margins">
+    <div class="custody typewriter">
+      <h3>CADENA DE CUSTODIA</h3>
+      <div class="row">
+        <div class="box">Caso: <span class="code rand"></span></div>
+        <div class="box">Nº item: <span class="code">01</span></div>
+        <div class="box">Sello: <span class="code rand"></span></div>
+        <div class="box">Descripción: ________</div>
+        <div class="box">Evid.: <span class="stamp">OK</span></div>
+      </div>
+      <div class="row">
+        <div class="box">Recogido por: ________</div>
+        <div class="box">Fecha: ___/___/____</div>
+        <div class="box">Hora: ____</div>
+        <div class="box">Ubicación: __________</div>
+        <div class="box">Firma: <span class="signature">………………</span></div>
+      </div>
+      <div class="row">
+        <div class="box">Transferido a: _______</div>
+        <div class="box">Fecha: ___/___/____</div>
+        <div class="box">Hora: ____</div>
+        <div class="box">Motivo: _____________</div>
+        <div class="box">Firma: <span class="signature">………………</span></div>
+      </div>
+      <div class="row">
+        <div class="box">Retirado por: ________</div>
+        <div class="box">Fecha: ___/___/____</div>
+        <div class="box">Hora: ____</div>
+        <div class="box">Estado: _____________</div>
+        <div class="box">Firma: <span class="signature">………………</span></div>
+      </div>
+      <p class="hand" style="margin-top:8px">Nota: usar guantes. Cinta de sello: <span class="code rand"></span></p>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-suspects">
+  <div class="sheet"><div class="margins">
+    <div class="suspect">
+      <div class="face">
+        <span class="badge">SOSPECHOSO</span>
+        <!-- Silueta vectorial (no persona real) -->
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="60" r="36" fill="#cfcfcf"/>
+          <rect x="40" y="100" width="120" height="80" rx="16" fill="#dcdcdc"/>
+          <path d="M64 140 q36 24 72 0" stroke="#bdbdbd" stroke-width="10" fill="none"/>
+        </svg>
+      </div>
+      <div class="fields typewriter">
+        <div class="row">
+          <div>Nombre: <div class="line"></div></div>
+          <div>Alias: <div class="line"></div></div>
+        </div>
+        <div class="row">
+          <div>Vínculo: <div class="line"></div></div>
+          <div>Coartada: <div class="line"></div></div>
+        </div>
+        <div class="row">
+          <div>Rasgos: <div class="line" style="height:40px"></div></div>
+          <div>Observaciones: <div class="line" style="height:40px"></div></div>
+        </div>
+        <div class="row">
+          <div>Prioridad: <div class="line"></div></div>
+          <div>Estado: <div class="line"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="height:8mm"></div>
+    <div class="suspect">
+      <div class="face">
+        <span class="badge">SOSPECHOSA</span>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="60" r="34" fill="#cfcfe9"/>
+          <rect x="40" y="98" width="120" height="82" rx="16" fill="#dfe3ff"/>
+          <path d="M64 140 q36 26 72 0" stroke="#c6ccff" stroke-width="10" fill="none"/>
+        </svg>
+      </div>
+      <div class="fields typewriter">
+        <div class="row">
+          <div>Nombre: <div class="line"></div></div>
+          <div>Alias: <div class="line"></div></div>
+        </div>
+        <div class="row">
+          <div>Vínculo: <div class="line"></div></div>
+          <div>Coartada: <div class="line"></div></div>
+        </div>
+        <div class="row">
+          <div>Rasgos: <div class="line" style="height:40px"></div></div>
+          <div>Observaciones: <div class="line" style="height:40px"></div></div>
+        </div>
+        <div class="row">
+          <div>Prioridad: <div class="line"></div></div>
+          <div>Estado: <div class="line"></div></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-fingerprints">
+  <div class="sheet"><div class="margins">
+    <div class="finger-card typewriter">
+      <h3>TARJETA DE HUELLAS</h3>
+      <div class="finger-grid">
+        <!-- 10 dedos -->
+        <div class="finger"><label>Pulgar D.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 15 q25 10 25 35 q0 30 -25 35 q-25 -5 -25 -35 q0 -25 25 -35z"/>
+          <path d="M50 25 q20 10 20 25 q0 22 -20 27 q-20 -5 -20 -27 q0 -15 20 -25z"/>
+          <path d="M50 35 q14 8 14 16 q0 13 -14 16 q-14 -3 -14 -16 q0 -8 14 -16z"/>
+        </svg></div>
+        <div class="finger"><label>Índice D.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 18 q22 8 22 32 q0 28 -22 32 q-22 -4 -22 -32 q0 -24 22 -32z"/>
+          <path d="M50 30 q14 8 14 16 q0 13 -14 16 q-14 -3 -14 -16 q0 -8 14 -16z"/>
+        </svg></div>
+        <div class="finger"><label>Medio D.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 20 q20 7 20 28 q0 26 -20 30 q-20 -4 -20 -30 q0 -21 20 -28z"/>
+        </svg></div>
+        <div class="finger"><label>Anular D.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 22 q18 7 18 26 q0 22 -18 26 q-18 -4 -18 -26 q0 -19 18 -26z"/>
+        </svg></div>
+        <div class="finger"><label>Meñique D.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 24 q14 6 14 20 q0 19 -14 22 q-14 -3 -14 -22 q0 -14 14 -20z"/>
+        </svg></div>
+        <div class="finger"><label>Pulgar I.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 15 q25 10 25 35 q0 30 -25 35 q-25 -5 -25 -35 q0 -25 25 -35z"/>
+          <path d="M50 27 q18 9 18 23 q0 18 -18 23 q-18 -5 -18 -23 q0 -14 18 -23z"/>
+        </svg></div>
+        <div class="finger"><label>Índice I.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 18 q22 8 22 32 q0 28 -22 32 q-22 -4 -22 -32 q0 -24 22 -32z"/>
+        </svg></div>
+        <div class="finger"><label>Medio I.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 20 q20 7 20 28 q0 26 -20 30 q-20 -4 -20 -30 q0 -21 20 -28z"/>
+        </svg></div>
+        <div class="finger"><label>Anular I.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 22 q18 7 18 26 q0 22 -18 26 q-18 -4 -18 -26 q0 -19 18 -26z"/>
+        </svg></div>
+        <div class="finger"><label>Meñique I.</label><svg class="fingerprint" viewBox="0 0 100 100">
+          <path d="M50 24 q14 6 14 20 q0 19 -14 22 q-14 -3 -14 -22 q0 -14 14 -20z"/>
+        </svg></div>
+      </div>
+      <p style="margin-top:8px">Observaciones: __________________________________________</p>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-postits">
+  <div class="sheet"><div class="margins">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;position:relative">
+      <div class="pin"></div>
+      <div class="postit hand"><strong>Llamar a</strong>: ___________<br>“No mires atrás”</div>
+      <div class="postit blue hand">Placa: <span class="code">KDX-<span class="rand"></span></span><br>Hora: ____</div>
+      <div class="postit pink hand">“Te quise hasta la última gota”</div>
+      <div class="postit hand">Revisar registro de cámaras ▢</div>
+      <div class="postit blue hand">Cadena custodia OK ▢</div>
+      <div class="postit pink hand">¿Celos? ¿Dinero? → motivo</div>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-polaroids">
+  <div class="sheet"><div class="margins">
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div class="polaroid"><div class="frame hand">Silueta en pasillo / linterna</div><div class="caption typewriter">Registro #<span class="rand"></span></div></div>
+      <div class="polaroid"><div class="frame hand">Puerta entreabierta</div><div class="caption typewriter">Anomalía #<span class="rand"></span></div></div>
+      <div class="polaroid"><div class="frame hand">Retrato “ojos movidos”</div><div class="caption typewriter">Nota: frío</div></div>
+      <div class="polaroid"><div class="frame hand">Plumas en patrón</div><div class="caption typewriter">⟂ coordenadas</div></div>
+      <div class="polaroid"><div class="frame hand">Mapa con ruta</div><div class="caption typewriter">Desaparición</div></div>
+      <div class="polaroid"><div class="frame hand">Zapato / bufanda / llave</div><div class="caption typewriter">Objetos</div></div>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-press">
+  <div class="sheet"><div class="margins">
+    <div class="doc typewriter">
+      <h3>RECORTES / REGISTROS</h3>
+      <p>“Titular impactante sobre escándalos familiares” — Diario Amarillo.</p>
+      <p>Registro de temperaturas: picos a las <span class="code">03:17</span>. Audio: <span class="code">estático + voz tenue</span>.</p>
+      <p class="hand">Humor negro (anotación): “Se negó a dialogar con el espíritu; amenaza con demandarlo por invasión de privacidad”.</p>
+      <div class="hr"></div>
+      <p>Mensajes y llamadas (fragmento):</p>
+      <table class="tbl">
+        <tr><th>Hora</th><th>Contacto</th><th>Tipo</th><th>Estado</th></tr>
+        <tr><td>22:41</td><td>“A.”</td><td>Msg</td><td>Sin respuesta</td></tr>
+        <tr><td>23:12</td><td>“F.”</td><td>Llamada</td><td>Perdida</td></tr>
+        <tr><td>23:58</td><td>Privado</td><td>Llamada</td><td>Conectó 12s</td></tr>
+      </table>
+    </div>
+  </div></div>
+</template>
+
+<template id="sheet-notes">
+  <div class="sheet"><div class="margins">
+    <div class="doc typewriter">
+      <h3>NOTAS / TRANSCRIPCIÓN</h3>
+      <p>Entrevista: ____________________________</p>
+      <p>Resumen: ____________________________________________________________________________</p>
+      <p>Hipótesis: ___________________________________________________________________________</p>
+      <p>Próximos pasos: _______________________________________________________________________</p>
+      <p class="hand">Doodle: ☠️ ☕ 🗝️</p>
+    </div>
+  </div></div>
+</template>
+
+<!-- ====== Mapeo de templates por caso ====== -->
+<script>
+const areas = {
+  "cover1":"sheet-cover1","receipts1":"sheet-receipts","deposit1":"sheet-receipts","custody1":"sheet-custody","suspects1":"sheet-suspects","prints1":"sheet-fingerprints","postits1":"sheet-postits","polaroids1":"sheet-polaroids","press1":"sheet-press","notes1":"sheet-notes",
+  "cover2":"sheet-cover1","receipts2":"sheet-receipts","deposit2":"sheet-receipts","custody2":"sheet-custody","suspects2":"sheet-suspects","prints2":"sheet-fingerprints","postits2":"sheet-postits","polaroids2":"sheet-polaroids","press2":"sheet-press","notes2":"sheet-notes",
+  "cover3":"sheet-cover1","receipts3":"sheet-receipts","deposit3":"sheet-receipts","custody3":"sheet-custody","suspects3":"sheet-suspects","prints3":"sheet-fingerprints","postits3":"sheet-postits","polaroids3":"sheet-polaroids","press3":"sheet-press","notes3":"sheet-notes",
+};
+const printArea = document.getElementById('printArea');
+function randToken(len=6){const s="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let r="";for(let i=0;i<len;i++)r+=s[Math.floor(Math.random()*s.length)];return r}
+function stampRandoms(scope){
+  scope.querySelectorAll('.rand').forEach(el=>{ el.textContent = randToken( (Math.random()<0.5)?4:8 ); });
+}
+function add(templateId, copies=1, caseId=1){
+  const tpl = document.getElementById(areas[templateId]);
+  if(!tpl) return;
+  for(let i=0;i<copies;i++){
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    // marcar paleta por caso
+    node.classList.add(`case${caseId}`);
+    // marcar “cover” por caso con textos distintos
+    if(templateId.startsWith('cover')){
+      const h = node.querySelector('h3');
+      if(caseId===2) h.innerHTML = 'Caso 2 — <span class="accent">“Susurros en la penumbra”</span>';
+      if(caseId===3) h.innerHTML = 'Caso 3 — <span class="accent">“La sombra que se esfumó”</span>';
+    }
+    stampRandoms(node);
+    printArea.appendChild(node);
+  }
+}
+document.querySelectorAll('.push').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const copies = +document.getElementById('copies').value || 1;
+    const csel = +document.getElementById('case').value || 1;
+    add(btn.dataset.template, copies, csel);
+    window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  });
+});
+document.getElementById('addAll').addEventListener('click',()=>{
+  const copies = +document.getElementById('copies').value || 1;
+  const csel = +document.getElementById('case').value || 1;
+  ['cover','receipts','deposit','custody','suspects','prints','postits','polaroids','press','notes']
+    .forEach(k=> add(k+csel, copies, csel));
+});
+document.getElementById('clear').addEventListener('click',()=>{ printArea.innerHTML='';});
+</script>
+</body>
+</html>
